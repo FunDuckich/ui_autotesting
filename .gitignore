@@ -1,0 +1,14 @@
+.venv*/
+__pycache__/
+.pytest_cache/
+artifacts/
+.env
+config.local.json
+
+/README.md
+/План.md
+/Защита.md
+
+/allure-results/
+/allure-report/
+/.idea/
