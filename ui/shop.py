@@ -32,14 +32,14 @@ class BasketHeader:
 
     def expect_amount(self, amount):
         logger.debug("Ожидаем обновления счётчика и суммы корзины")
-        expect(self.link).to_have_attribute("title", re.compile(r"^В корзине товаров на [\d\s,.]+ руб\.?$"),
-                                            timeout=self.timeout)
         expect(self.link.locator(".count")).to_have_text("1", timeout=self.timeout)
-        displayed = self.link.get_attribute("title")
-        match = re.fullmatch(r"В корзине товаров на ([\d\s,.]+) руб\.?", displayed)
-        assert match, "В подсказке корзины отсутствует сумма в рублях"
-        actual = Decimal("".join(match[1].split()).replace(",", "."))
-        assert actual == amount, f"Корзина показывает {actual} руб. при расчёте {amount} руб."
+        rubles, _, fraction = f"{amount:,f}".partition(".")
+        rubles = rubles.replace(",", r"\s*")
+        fraction = fraction.rstrip("0")
+        kopecks = rf"[.,]{fraction}0*" if fraction else r"(?:[.,]0+)?"
+        title = re.compile(rf"^В корзине товаров на {rubles}{kopecks} руб\.?$")
+        expect(self.link, f"В подсказке корзины ожидается сумма {amount} руб.").to_have_attribute(
+            "title", title, timeout=self.timeout)
 
 
 class ProductPage:
